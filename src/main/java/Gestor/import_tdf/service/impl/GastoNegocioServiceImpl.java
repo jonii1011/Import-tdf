@@ -40,6 +40,7 @@ public class GastoNegocioServiceImpl implements GastoNegocioService {
         gasto.setCategoriaGasto(gastoActualizado.getCategoriaGasto());
         gasto.setMoneda(gastoActualizado.getMoneda());
         gasto.setMonto(gastoActualizado.getMonto());
+        gasto.setGastoCompartido(gastoActualizado.getGastoCompartido());
         gasto.setCotizacionUsada(gastoActualizado.getCotizacionUsada());
         gasto.setMontoConvertidoPesos(gastoActualizado.getMontoConvertidoPesos());
         gasto.setVendedor(gastoActualizado.getVendedor());

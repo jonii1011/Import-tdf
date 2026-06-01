@@ -34,6 +34,8 @@ public class GastoNegocio {
 
     private BigDecimal montoConvertidoPesos;
 
+    private Boolean gastoCompartido;
+
     @ManyToOne
     @JoinColumn(name = "vendedor_id")
     private Vendedor vendedor;

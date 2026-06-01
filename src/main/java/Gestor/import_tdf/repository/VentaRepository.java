@@ -1,5 +1,6 @@
 package Gestor.import_tdf.repository;
 
+import Gestor.import_tdf.dto.ProductoVendidoDTO;
 import Gestor.import_tdf.entity.Venta;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Repository
 public interface VentaRepository extends JpaRepository<Venta, Long> {
@@ -140,6 +142,27 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
             LocalDate fechaInicio,
             LocalDate fechaFin,
             Long vendedorId
+    );
+
+    @Query("""
+        SELECT new Gestor.import_tdf.dto.ProductoVendidoDTO(
+            MIN(p.id),
+            p.nombre,
+            p.modelo,
+            p.capacidad,
+            p.estadoProducto,
+            COUNT(d.id)
+        )
+        FROM DetalleVenta d
+        JOIN d.producto p
+        JOIN d.venta v
+        WHERE v.fecha BETWEEN :fechaInicio AND :fechaFin
+        GROUP BY p.nombre, p.modelo, p.capacidad, p.estadoProducto
+        ORDER BY COUNT(d.id) DESC
+        """)
+    List<ProductoVendidoDTO> obtenerTopProductosVendidos(
+            LocalDate fechaInicio,
+            LocalDate fechaFin
     );
 
 

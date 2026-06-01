@@ -16,6 +16,8 @@ public class Cliente {
 
     private String nombre;
 
+    private String Apellido;
+
     private String DNI;
 
     private String telefono;

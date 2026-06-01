@@ -34,6 +34,7 @@ public class ClienteServiceImpl implements ClienteService {
     public Cliente actualizarCliente(Long id, Cliente cliente) {
         Cliente c = buscarPorId(id);
         c.setNombre(cliente.getNombre());
+        c.setApellido(cliente.getApellido());
         c.setTelefono(cliente.getTelefono());
         c.setDNI(cliente.getDNI());
         return clienteRepository.save(c);
