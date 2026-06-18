@@ -15,6 +15,8 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
 
     Long countByFecha(LocalDate fecha);
 
+    List<Venta> findAllByOrderByFechaDescIdDesc();
+
     @Query("""
             SELECT COALESCE(SUM(v.totalVentaPesos), 0)
             FROM Venta v

@@ -35,7 +35,7 @@ public class VentaServiceImpl implements VentaService {
 
     @Override
     public List<Venta> listarVentas() {
-        return ventaRepository.findAll();
+        return ventaRepository.findAllByOrderByFechaDescIdDesc();
     }
 
     @Override

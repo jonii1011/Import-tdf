@@ -52,6 +52,9 @@ public class Producto {
 
     private LocalDate fechaIngreso;
 
+    @Enumerated(EnumType.STRING)
+    private TipoAccesorio tipoAccesorio;
+
     @ManyToOne
     @JoinColumn(name = "vendedor_id")
     private Vendedor vendedor;
