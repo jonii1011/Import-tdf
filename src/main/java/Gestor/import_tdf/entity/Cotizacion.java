@@ -19,7 +19,6 @@ public class Cotizacion {
 
     private LocalDate fecha;
 
-    private BigDecimal valorDolar;
-
     private BigDecimal valorUsdt;
+
 }

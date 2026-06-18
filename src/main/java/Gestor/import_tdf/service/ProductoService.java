@@ -8,6 +8,8 @@ public interface ProductoService {
 
     List<Producto> listarProductos();
 
+    List<Producto> obtenerProductosEnStock();
+
     Producto buscarPorId(Long id);
 
     Producto guardarProducto(Producto producto);

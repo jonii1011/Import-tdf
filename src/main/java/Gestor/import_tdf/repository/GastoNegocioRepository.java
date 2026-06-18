@@ -11,9 +11,45 @@ import java.time.LocalDate;
 @Repository
 public interface GastoNegocioRepository extends JpaRepository<GastoNegocio, Long> {
     @Query("""
-        SELECT COALESCE(SUM(g.montoConvertidoPesos), 0)
+        SELECT COALESCE(SUM(g.monto), 0)
         FROM GastoNegocio g
         WHERE g.fecha BETWEEN :fechaInicio AND :fechaFin
         """)
     BigDecimal sumarGastosEntreFechas(LocalDate fechaInicio, LocalDate fechaFin);
+
+    @Query("""
+    SELECT COALESCE(SUM(g.monto), 0)
+    FROM GastoNegocio g
+    WHERE g.fecha BETWEEN :fechaInicio AND :fechaFin
+    AND g.vendedor.id = :vendedorId
+    """)
+    BigDecimal sumarGastosEntreFechasPorVendedor(
+            LocalDate fechaInicio,
+            LocalDate fechaFin,
+            Long vendedorId
+    );
+
+    @Query("""
+    SELECT COALESCE(SUM(g.monto), 0)
+    FROM GastoNegocio g
+    WHERE g.mesCorrespondiente = :mes
+    AND g.anioCorrespondiente = :anio
+    """)
+    BigDecimal sumarGastosPorPeriodo(
+            Integer mes,
+            Integer anio
+    );
+
+    @Query("""
+    SELECT COALESCE(SUM(g.monto), 0)
+    FROM GastoNegocio g
+    WHERE g.mesCorrespondiente = :mes
+    AND g.anioCorrespondiente = :anio
+    AND g.vendedor.id = :vendedorId
+    """)
+    BigDecimal sumarGastosPorPeriodoYVendedor(
+            Integer mes,
+            Integer anio,
+            Long vendedorId
+    );
 }

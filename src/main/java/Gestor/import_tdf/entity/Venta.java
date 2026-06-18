@@ -40,5 +40,8 @@ public class Venta {
     private List<DetalleVenta> detalles = new ArrayList<>();
 
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductoCanje> productosCanje = new ArrayList<>();
+
+    @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PagoVenta> pagos = new ArrayList<>();
 }

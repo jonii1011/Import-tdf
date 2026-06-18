@@ -36,8 +36,13 @@ public class Producto {
 
     private Integer stock;
 
+    private Integer condicionBateria;
+
     @Enumerated(EnumType.STRING)
     private OrigenProducto origenProducto;
+
+    @Enumerated(EnumType.STRING)
+    private VarianteProducto varianteProducto;
 
     private BigDecimal precioCostoUsd;
 

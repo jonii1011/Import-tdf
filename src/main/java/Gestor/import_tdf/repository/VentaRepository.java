@@ -149,15 +149,15 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
             MIN(p.id),
             p.nombre,
             p.modelo,
+            p.varianteProducto,
             p.capacidad,
-            p.estadoProducto,
             COUNT(d.id)
         )
         FROM DetalleVenta d
         JOIN d.producto p
         JOIN d.venta v
         WHERE v.fecha BETWEEN :fechaInicio AND :fechaFin
-        GROUP BY p.nombre, p.modelo, p.capacidad, p.estadoProducto
+        GROUP BY p.nombre, p.modelo, p.varianteProducto, p.capacidad
         ORDER BY COUNT(d.id) DESC
         """)
     List<ProductoVendidoDTO> obtenerTopProductosVendidos(

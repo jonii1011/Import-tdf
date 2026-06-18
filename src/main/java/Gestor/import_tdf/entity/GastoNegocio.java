@@ -25,20 +25,13 @@ public class GastoNegocio {
     @Enumerated(EnumType.STRING)
     private CategoriaGasto categoriaGasto;
 
-    @Enumerated(EnumType.STRING)
-    private Moneda moneda;
-
     private BigDecimal monto;
 
-    private BigDecimal cotizacionUsada;
+    private Integer mesCorrespondiente;
 
-    private BigDecimal montoConvertidoPesos;
-
-    private Boolean gastoCompartido;
+    private Integer anioCorrespondiente;
 
     @ManyToOne
     @JoinColumn(name = "vendedor_id")
     private Vendedor vendedor;
-
-    private String observacion;
 }

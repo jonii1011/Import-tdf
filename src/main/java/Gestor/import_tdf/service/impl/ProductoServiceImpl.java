@@ -20,6 +20,11 @@ public class ProductoServiceImpl implements ProductoService {
         return productoRepository.findAll();
     }
 
+    @Override
+    public List<Producto> obtenerProductosEnStock() {
+        return productoRepository.findByStockGreaterThan(0);
+    }
+
     // BUSCAR POR ID
     @Override
     public Producto buscarPorId(Long id) {
@@ -52,6 +57,7 @@ public class ProductoServiceImpl implements ProductoService {
         producto.setPrecioCostoPesos(productoActualizado.getPrecioCostoPesos());
         producto.setPrecioVentaPesos(productoActualizado.getPrecioVentaPesos());
         producto.setFechaIngreso(productoActualizado.getFechaIngreso());
+        producto.setVendedor(productoActualizado.getVendedor());
 
         return productoRepository.save(producto);
     }

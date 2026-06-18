@@ -175,8 +175,11 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public List<ProductoVendidoDTO> obtenerTopProductosVendidos(TipoPeriodo tipoPeriodo) {
-
+    public List<ProductoVendidoDTO> obtenerTopProductosVendidos(
+            TipoPeriodo tipoPeriodo,
+            Integer mes,
+            Integer anio
+    ) {
         LocalDate fechaActual = LocalDate.now();
 
         LocalDate fechaInicio;
@@ -189,8 +192,11 @@ public class DashboardServiceImpl implements DashboardService {
             fechaInicio = fechaActual.with(DayOfWeek.MONDAY);
             fechaFin = fechaActual.with(DayOfWeek.SUNDAY);
         } else {
-            fechaInicio = fechaActual.withDayOfMonth(1);
-            fechaFin = fechaActual.withDayOfMonth(fechaActual.lengthOfMonth());
+            int mesUsado = mes != null ? mes : fechaActual.getMonthValue();
+            int anioUsado = anio != null ? anio : fechaActual.getYear();
+
+            fechaInicio = LocalDate.of(anioUsado, mesUsado, 1);
+            fechaFin = fechaInicio.withDayOfMonth(fechaInicio.lengthOfMonth());
         }
 
         return ventaRepository.obtenerTopProductosVendidos(fechaInicio, fechaFin);

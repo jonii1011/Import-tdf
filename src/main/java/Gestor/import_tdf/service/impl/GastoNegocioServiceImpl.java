@@ -38,13 +38,8 @@ public class GastoNegocioServiceImpl implements GastoNegocioService {
         gasto.setFecha(gastoActualizado.getFecha());
         gasto.setDescripcion(gastoActualizado.getDescripcion());
         gasto.setCategoriaGasto(gastoActualizado.getCategoriaGasto());
-        gasto.setMoneda(gastoActualizado.getMoneda());
         gasto.setMonto(gastoActualizado.getMonto());
-        gasto.setGastoCompartido(gastoActualizado.getGastoCompartido());
-        gasto.setCotizacionUsada(gastoActualizado.getCotizacionUsada());
-        gasto.setMontoConvertidoPesos(gastoActualizado.getMontoConvertidoPesos());
         gasto.setVendedor(gastoActualizado.getVendedor());
-        gasto.setObservacion(gastoActualizado.getObservacion());
 
         return gastoNegocioRepository.save(gasto);
     }

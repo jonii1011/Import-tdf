@@ -42,8 +42,10 @@ public class DashboardController {
 
     @GetMapping("/top-productos")
     public List<ProductoVendidoDTO> obtenerTopProductosVendidos(
-            @RequestParam TipoPeriodo tipo
+            @RequestParam TipoPeriodo tipo,
+            @RequestParam(required = false) Integer mes,
+            @RequestParam(required = false) Integer anio
     ) {
-        return dashboardService.obtenerTopProductosVendidos(tipo);
+        return dashboardService.obtenerTopProductosVendidos(tipo, mes, anio);
     }
 }

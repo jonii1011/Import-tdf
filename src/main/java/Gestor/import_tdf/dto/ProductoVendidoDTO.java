@@ -1,6 +1,6 @@
 package Gestor.import_tdf.dto;
 
-import Gestor.import_tdf.enums.EstadoProducto;
+import Gestor.import_tdf.enums.VarianteProducto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -14,9 +14,9 @@ public class ProductoVendidoDTO {
 
     private String modelo;
 
-    private String capacidad;
+    private VarianteProducto varianteProducto;
 
-    private EstadoProducto estadoProducto;
+    private String capacidad;
 
     private Long cantidadVendida;
 }
