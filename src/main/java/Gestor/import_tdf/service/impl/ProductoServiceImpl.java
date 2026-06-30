@@ -1,11 +1,16 @@
 package Gestor.import_tdf.service.impl;
 
 import Gestor.import_tdf.entity.Producto;
+import Gestor.import_tdf.enums.CategoriaProducto;
 import Gestor.import_tdf.repository.ProductoRepository;
 import Gestor.import_tdf.service.ProductoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -14,15 +19,62 @@ public class ProductoServiceImpl implements ProductoService {
     @Autowired
     private ProductoRepository productoRepository;
 
-    // LISTAR TODOS
     @Override
-    public List<Producto> listarProductos() {
-        return productoRepository.findAll();
+    public Page<Producto> listarProductosPaginados(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return productoRepository.findAll(pageable);
     }
 
     @Override
-    public List<Producto> obtenerProductosEnStock() {
-        return productoRepository.findByStockGreaterThan(0);
+    public Page<Producto> listarProductosConStockPaginados(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return productoRepository.findByStockGreaterThan(0, pageable);
+    }
+
+    @Override
+    public List<Producto> buscarProductosConStock(String texto) {
+        String[] palabras = texto.toLowerCase().trim().split("\\s+");
+
+        return productoRepository.findByStockGreaterThan(0)
+                .stream()
+                .filter(producto -> {
+                    String textoProducto = (
+                            (producto.getNombre() != null ? producto.getNombre() : "") + " " +
+                                    (producto.getCategoria() != null ? producto.getCategoria().name() : "") + " " +
+                                    (producto.getModelo() != null ? producto.getModelo() : "") + " " +
+                                    (producto.getVarianteProducto() != null ? producto.getVarianteProducto().name() : "") + " " +
+                                    (producto.getCapacidad() != null ? producto.getCapacidad() : "") + " " +
+                                    (producto.getColor() != null ? producto.getColor() : "") + " " +
+                                    (producto.getTipoAccesorio() != null ? producto.getTipoAccesorio().name() : "")
+                    ).toLowerCase();
+
+                    return Arrays.stream(palabras)
+                            .allMatch(textoProducto::contains);
+                })
+                .limit(10)
+                .toList();
+    }
+
+    @Override
+    public Page<Producto> listarProductosConStockFiltrados(
+            int page,
+            int size,
+            String busqueda,
+            CategoriaProducto categoria,
+            Long vendedorId
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        if (busqueda != null && busqueda.trim().isEmpty()) {
+            busqueda = null;
+        }
+
+        return productoRepository.buscarProductosConFiltros(
+                busqueda,
+                categoria,
+                vendedorId,
+                pageable
+        );
     }
 
     // BUSCAR POR ID

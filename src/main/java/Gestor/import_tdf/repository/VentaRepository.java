@@ -2,6 +2,8 @@ package Gestor.import_tdf.repository;
 
 import Gestor.import_tdf.dto.ProductoVendidoDTO;
 import Gestor.import_tdf.entity.Venta;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -15,7 +17,7 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
 
     Long countByFecha(LocalDate fecha);
 
-    List<Venta> findAllByOrderByFechaDescIdDesc();
+    Page<Venta> findAllByOrderByFechaDescIdDesc(Pageable pageable);
 
     @Query("""
             SELECT COALESCE(SUM(v.totalVentaPesos), 0)
@@ -147,25 +149,28 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
     );
 
     @Query("""
-        SELECT new Gestor.import_tdf.dto.ProductoVendidoDTO(
-            MIN(p.id),
-            p.nombre,
-            p.modelo,
-            p.varianteProducto,
-            p.capacidad,
-            COUNT(d.id)
-        )
-        FROM DetalleVenta d
-        JOIN d.producto p
-        JOIN d.venta v
-        WHERE v.fecha BETWEEN :fechaInicio AND :fechaFin
-        GROUP BY p.nombre, p.modelo, p.varianteProducto, p.capacidad
-        ORDER BY COUNT(d.id) DESC
-        """)
+    SELECT new Gestor.import_tdf.dto.ProductoVendidoDTO(
+        MIN(p.id),
+        p.nombre,
+        p.modelo,
+        p.varianteProducto,
+        null,
+        COUNT(d.id)
+    )
+    FROM DetalleVenta d
+    JOIN d.producto p
+    JOIN d.venta v
+    WHERE v.fecha BETWEEN :fechaInicio AND :fechaFin
+    GROUP BY p.nombre, p.modelo, p.varianteProducto
+    ORDER BY COUNT(d.id) DESC
+    LIMIT 10
+""")
     List<ProductoVendidoDTO> obtenerTopProductosVendidos(
             LocalDate fechaInicio,
             LocalDate fechaFin
     );
+
+
 
 
 }

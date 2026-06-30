@@ -20,6 +20,11 @@ public class ClienteController {
         return clienteService.listarClientes();
     }
 
+    @GetMapping("/buscar")
+    public List<Cliente> buscarClientes(@RequestParam String texto) {
+        return clienteService.buscarClientes(texto);
+    }
+
     // BUSCAR POR ID
     @GetMapping("/{id}")
     public Cliente buscarPorId(@PathVariable Long id) {

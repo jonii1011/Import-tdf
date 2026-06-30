@@ -20,6 +20,15 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    public List<Cliente> buscarClientes(String texto) {
+        if (texto == null || texto.trim().length() < 2) {
+            return List.of();
+        }
+
+        return clienteRepository.buscarClientes(texto.trim());
+    }
+
+    @Override
     public Cliente buscarPorId(Long id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));

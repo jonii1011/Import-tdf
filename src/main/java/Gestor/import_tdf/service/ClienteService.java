@@ -9,6 +9,8 @@ public interface ClienteService {
 
     List<Cliente> listarClientes();
 
+    List<Cliente> buscarClientes(String texto);
+
     Cliente buscarPorId(Long id);
 
     Cliente crearCliente(Cliente cliente);

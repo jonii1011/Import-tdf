@@ -10,6 +10,9 @@ import Gestor.import_tdf.enums.OrigenProducto;
 import Gestor.import_tdf.repository.*;
 import Gestor.import_tdf.service.VentaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -34,8 +37,11 @@ public class VentaServiceImpl implements VentaService {
     private ProductoCanjeRepository productoCanjeRepository;
 
     @Override
-    public List<Venta> listarVentas() {
-        return ventaRepository.findAllByOrderByFechaDescIdDesc();
+    public Page<Venta> listarVentas(int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        return ventaRepository.findAllByOrderByFechaDescIdDesc(pageable);
     }
 
     @Override

@@ -4,9 +4,8 @@ import Gestor.import_tdf.dto.CrearVentaRequest;
 import Gestor.import_tdf.entity.Venta;
 import Gestor.import_tdf.service.VentaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/ventas")
@@ -16,8 +15,11 @@ public class VentaController {
     private VentaService ventaService;
 
     @GetMapping
-    public List<Venta> listarVentas() {
-        return ventaService.listarVentas();
+    public Page<Venta> listarVentas(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return ventaService.listarVentas(page, size);
     }
 
     @GetMapping("/{id}")

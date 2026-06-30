@@ -1,8 +1,10 @@
 package Gestor.import_tdf.controller;
 
 import Gestor.import_tdf.entity.Producto;
+import Gestor.import_tdf.enums.CategoriaProducto;
 import Gestor.import_tdf.service.ProductoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,13 +19,35 @@ public class ProductoController {
 
     // LISTAR TODOS
     @GetMapping
-    public List<Producto> listarProductos() {
-        return productoService.listarProductos();
+    public Page<Producto> listarProductos(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return productoService.listarProductosPaginados(page, size);
     }
 
     @GetMapping("/stock")
-    public List<Producto> obtenerProductosEnStock() {
-        return productoService.obtenerProductosEnStock();
+    public Page<Producto> obtenerProductosEnStock(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String busqueda,
+            @RequestParam(required = false) CategoriaProducto categoria,
+            @RequestParam(required = false) Long vendedorId
+    ) {
+        return productoService.listarProductosConStockFiltrados(
+                page,
+                size,
+                busqueda,
+                categoria,
+                vendedorId
+        );
+    }
+
+    @GetMapping("/buscar")
+    public List<Producto> buscarProductos(
+            @RequestParam String texto
+    ) {
+        return productoService.buscarProductosConStock(texto);
     }
 
     // BUSCAR POR ID
