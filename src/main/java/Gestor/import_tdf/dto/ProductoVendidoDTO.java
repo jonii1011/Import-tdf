@@ -1,5 +1,6 @@
 package Gestor.import_tdf.dto;
 
+import Gestor.import_tdf.enums.TipoAccesorio;
 import Gestor.import_tdf.enums.VarianteProducto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,6 +18,8 @@ public class ProductoVendidoDTO {
     private VarianteProducto varianteProducto;
 
     private String capacidad;
+
+    private TipoAccesorio tipoAccesorio;
 
     private Long cantidadVendida;
 }

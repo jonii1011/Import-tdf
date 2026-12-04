@@ -26,5 +26,7 @@ public interface ProductoService {
 
     Producto actualizarProducto(Long id, Producto producto);
 
+    int unificarDuplicados();
+
     void eliminarProducto(Long id);
 }

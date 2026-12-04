@@ -71,6 +71,11 @@ public class ProductoController {
         return productoService.actualizarProducto(id, producto);
     }
 
+    @PostMapping("/unificar-duplicados")
+    public ResponseEntity<Integer> unificarDuplicados() {
+        return ResponseEntity.ok(productoService.unificarDuplicados());
+    }
+
     // ELIMINAR
     @DeleteMapping("/{id}")
     public void eliminarProducto(@PathVariable Long id) {

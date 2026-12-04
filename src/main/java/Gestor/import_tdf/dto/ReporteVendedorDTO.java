@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -24,4 +25,8 @@ public class ReporteVendedorDTO {
     private BigDecimal gastosAsignados;
 
     private BigDecimal gananciaNeta;
+
+    private BigDecimal capitalInvertidoStock;
+
+    private List<ReporteProductoVendedorDTO> productos;
 }

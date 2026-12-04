@@ -1,11 +1,13 @@
 package Gestor.import_tdf.repository;
 
 import Gestor.import_tdf.entity.Producto;
+import Gestor.import_tdf.enums.CategoriaProducto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
@@ -15,6 +17,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     // Para la pantalla de productos (paginada)
     Page<Producto> findByStockGreaterThan(Integer stock, Pageable pageable);
+
+    List<Producto> findByCompraOrigenId(Long compraOrigenId);
 
     @Query("""
     SELECT p
@@ -50,11 +54,48 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 """)
     Page<Producto> buscarProductosConFiltros(
             String busqueda,
-            Gestor.import_tdf.enums.CategoriaProducto categoria,
+            CategoriaProducto categoria,
             Long vendedorId,
             Pageable pageable
     );
 
+    @Query("""
+        SELECT COALESCE(SUM(p.precioCostoPesos * p.stock), 0)
+        FROM Producto p
+        WHERE p.stock > 0
+        AND p.precioCostoPesos IS NOT NULL
+        """)
+    BigDecimal sumarCapitalInvertidoEnStock();
 
+    @Query("""
+        SELECT COALESCE(SUM(p.precioCostoPesos * p.stock), 0)
+        FROM Producto p
+        WHERE p.stock > 0
+        AND p.precioCostoPesos IS NOT NULL
+        AND p.vendedor.id = :vendedorId
+        """)
+    BigDecimal sumarCapitalInvertidoEnStockPorVendedor(Long vendedorId);
+
+    @Query("""
+        SELECT COALESCE(SUM(p.precioCostoPesos * p.stock), 0)
+        FROM Producto p
+        WHERE p.stock > 0
+        AND p.precioCostoPesos IS NOT NULL
+        AND p.categoria = :categoria
+        """)
+    BigDecimal sumarCapitalInvertidoEnStockPorCategoria(CategoriaProducto categoria);
+
+    @Query("""
+        SELECT COALESCE(SUM(p.precioCostoPesos * p.stock), 0)
+        FROM Producto p
+        WHERE p.stock > 0
+        AND p.precioCostoPesos IS NOT NULL
+        AND p.categoria = :categoria
+        AND p.vendedor.id = :vendedorId
+        """)
+    BigDecimal sumarCapitalInvertidoEnStockPorCategoriaYVendedor(
+            CategoriaProducto categoria,
+            Long vendedorId
+    );
 
 }

@@ -18,4 +18,6 @@ public class ReporteGeneralDTO {
     private BigDecimal gastosTotales;
 
     private BigDecimal gananciaNeta;
+
+    private BigDecimal capitalInvertidoStock;
 }

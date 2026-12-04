@@ -24,4 +24,6 @@ public class CrearVentaRequest {
     private List<PagoVentaRequest> pagos;
 
     private ProductoCanjeRequest productoCanje;
+
+    private List<ProductoCanjeRequest> productosCanje;
 }

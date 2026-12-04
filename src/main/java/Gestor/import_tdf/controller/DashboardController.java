@@ -40,6 +40,11 @@ public class DashboardController {
         return dashboardService.obtenerVentasPorMes(anio);
     }
 
+    @GetMapping("/ventas-iphone-por-mes")
+    public List<VentaMensualDTO> obtenerVentasIphonePorMes(@RequestParam Integer anio) {
+        return dashboardService.obtenerVentasIphonePorMes(anio);
+    }
+
     @GetMapping("/top-productos")
     public List<ProductoVendidoDTO> obtenerTopProductosVendidos(
             @RequestParam TipoPeriodo tipo,
@@ -47,5 +52,14 @@ public class DashboardController {
             @RequestParam(required = false) Integer anio
     ) {
         return dashboardService.obtenerTopProductosVendidos(tipo, mes, anio);
+    }
+
+    @GetMapping("/top-iphones")
+    public List<ProductoVendidoDTO> obtenerTopIphonesVendidos(
+            @RequestParam TipoPeriodo tipo,
+            @RequestParam(required = false) Integer mes,
+            @RequestParam(required = false) Integer anio
+    ) {
+        return dashboardService.obtenerTopIphonesVendidos(tipo, mes, anio);
     }
 }

@@ -11,9 +11,13 @@ public interface DashboardService {
     DashboardGeneralDTO obtenerResumenDelDia(TipoPeriodo tipoPeriodo);
     DashboardGeneralDTO obtenerResumenMensual(Integer mes, Integer anio);
     List<VentaMensualDTO> obtenerVentasPorMes(Integer anio);
+    List<VentaMensualDTO> obtenerVentasIphonePorMes(Integer anio);
     List<ProductoVendidoDTO> obtenerTopProductosVendidos(
             TipoPeriodo tipoPeriodo,
             Integer mes,
             Integer anio
+    );
+    List<ProductoVendidoDTO> obtenerTopIphonesVendidos(
+            TipoPeriodo tipoPeriodo, Integer mes, Integer anio
     );
 }

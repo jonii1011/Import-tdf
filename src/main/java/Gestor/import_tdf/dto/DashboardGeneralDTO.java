@@ -11,5 +11,9 @@ public class DashboardGeneralDTO {
 
     private DashboardResumenDTO totalNegocio;
 
+    private DashboardIphoneDTO totalIphones;
+
     private List<DashboardVendedorDTO> totalesPorVendedor;
+
+    private List<DashboardVendedorDTO> totalesIphonePorVendedor;
 }

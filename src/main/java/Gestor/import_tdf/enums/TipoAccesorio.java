@@ -6,6 +6,7 @@ public enum TipoAccesorio {
     CARGADOR,
     CABLE,
     VIDRIO_TEMPLADO,
+    BOLSITA,
     APPLE_WATCH,
     OTRO
 }

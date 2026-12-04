@@ -16,4 +16,6 @@ public class DashboardResumenDTO {
     private BigDecimal ingresosTotales;
 
     private BigDecimal gananciaTotal;
+
+    private BigDecimal capitalInvertidoStock;
 }

@@ -1,4 +1,11 @@
 HELP.md
+.DS_Store
+.env
+.env.*
+!.env.example
+*.sql
+*.sql.gz
+backups/
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

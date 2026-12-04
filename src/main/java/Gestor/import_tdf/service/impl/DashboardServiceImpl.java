@@ -2,7 +2,10 @@ package Gestor.import_tdf.service.impl;
 
 import Gestor.import_tdf.dto.*;
 import Gestor.import_tdf.entity.Vendedor;
+import Gestor.import_tdf.enums.CategoriaProducto;
 import Gestor.import_tdf.enums.TipoPeriodo;
+import Gestor.import_tdf.repository.ProductoRepository;
+import Gestor.import_tdf.repository.PagoVentaRepository;
 import Gestor.import_tdf.repository.VendedorRepository;
 import Gestor.import_tdf.repository.VentaRepository;
 import Gestor.import_tdf.service.DashboardService;
@@ -23,6 +26,12 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Autowired
     private VendedorRepository vendedorRepository;
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Autowired
+    private PagoVentaRepository pagoVentaRepository;
 
     @Override
     public DashboardGeneralDTO obtenerResumenDelDia(TipoPeriodo tipoPeriodo) {
@@ -47,7 +56,7 @@ public class DashboardServiceImpl implements DashboardService {
 
         Long productosVendidos = ventaRepository.contarProductosVendidosEntreFechas(fechaInicio, fechaFin);
 
-        BigDecimal ingresosTotales = ventaRepository.sumarIngresosEntreFechas(fechaInicio, fechaFin);
+        BigDecimal ingresosTotales = pagoVentaRepository.sumarIngresosRealesEntreFechas(fechaInicio, fechaFin);
 
         BigDecimal gananciaTotal = ventaRepository.sumarGananciasEntreFechas(fechaInicio, fechaFin);
 
@@ -55,8 +64,11 @@ public class DashboardServiceImpl implements DashboardService {
                 cantidadVentas,
                 productosVendidos,
                 ingresosTotales,
-                gananciaTotal
+                gananciaTotal,
+                productoRepository.sumarCapitalInvertidoEnStock()
         );
+
+        DashboardIphoneDTO totalIphones = obtenerResumenIphones(fechaInicio, fechaFin);
 
         List<DashboardVendedorDTO> totalesPorVendedor = new ArrayList<>();
 
@@ -69,14 +81,18 @@ public class DashboardServiceImpl implements DashboardService {
                     vendedor.getNombre(),
                     ventaRepository.contarVentasEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
                     ventaRepository.contarProductosVendidosEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
-                    ventaRepository.sumarIngresosEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
-                    ventaRepository.sumarGananciasEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId())
+                    pagoVentaRepository.sumarIngresosRealesEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
+                    ventaRepository.sumarGananciasEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
+                    productoRepository.sumarCapitalInvertidoEnStockPorVendedor(vendedor.getId())
             );
 
             totalesPorVendedor.add(vendedorDTO);
         }
 
-        return new DashboardGeneralDTO(totalNegocio, totalesPorVendedor);
+        return new DashboardGeneralDTO(
+                totalNegocio, totalIphones, totalesPorVendedor,
+                obtenerResumenIphonesPorVendedor(fechaInicio, fechaFin)
+        );
     }
 
     @Override
@@ -87,15 +103,18 @@ public class DashboardServiceImpl implements DashboardService {
 
         Long cantidadVentas = ventaRepository.contarVentasEntreFechas(fechaInicio, fechaFin);
         Long productosVendidos = ventaRepository.contarProductosVendidosEntreFechas(fechaInicio, fechaFin);
-        BigDecimal ingresosTotales = ventaRepository.sumarIngresosEntreFechas(fechaInicio, fechaFin);
+        BigDecimal ingresosTotales = pagoVentaRepository.sumarIngresosRealesEntreFechas(fechaInicio, fechaFin);
         BigDecimal gananciaTotal = ventaRepository.sumarGananciasEntreFechas(fechaInicio, fechaFin);
 
         DashboardResumenDTO totalNegocio = new DashboardResumenDTO(
                 cantidadVentas,
                 productosVendidos,
                 ingresosTotales,
-                gananciaTotal
+                gananciaTotal,
+                productoRepository.sumarCapitalInvertidoEnStock()
         );
+
+        DashboardIphoneDTO totalIphones = obtenerResumenIphones(fechaInicio, fechaFin);
 
         List<DashboardVendedorDTO> totalesPorVendedor = new ArrayList<>();
         List<Vendedor> vendedores = vendedorRepository.findAll();
@@ -107,14 +126,81 @@ public class DashboardServiceImpl implements DashboardService {
                     vendedor.getNombre(),
                     ventaRepository.contarVentasEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
                     ventaRepository.contarProductosVendidosEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
-                    ventaRepository.sumarIngresosEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
-                    ventaRepository.sumarGananciasEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId())
+                    pagoVentaRepository.sumarIngresosRealesEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
+                    ventaRepository.sumarGananciasEntreFechasPorVendedor(fechaInicio, fechaFin, vendedor.getId()),
+                    productoRepository.sumarCapitalInvertidoEnStockPorVendedor(vendedor.getId())
             );
 
             totalesPorVendedor.add(vendedorDTO);
         }
 
-        return new DashboardGeneralDTO(totalNegocio, totalesPorVendedor);
+        return new DashboardGeneralDTO(
+                totalNegocio, totalIphones, totalesPorVendedor,
+                obtenerResumenIphonesPorVendedor(fechaInicio, fechaFin)
+        );
+    }
+
+    private DashboardIphoneDTO obtenerResumenIphones(
+            LocalDate fechaInicio,
+            LocalDate fechaFin
+    ) {
+        Long cantidadVentas =
+                ventaRepository.contarVentasEntreFechasPorCategoria(
+                        fechaInicio, fechaFin, CategoriaProducto.IPHONE
+                );
+
+        Long cantidadVendida =
+                ventaRepository.contarProductosVendidosEntreFechasPorCategoria(
+                        fechaInicio,
+                        fechaFin,
+                        CategoriaProducto.IPHONE
+                );
+
+        BigDecimal ingresosTotales =
+                pagoVentaRepository.sumarIngresosRealesEntreFechasPorCategoria(
+                        fechaInicio, fechaFin, CategoriaProducto.IPHONE
+                );
+
+        BigDecimal gananciaTotal =
+                ventaRepository.sumarGananciasEntreFechasPorCategoria(
+                        fechaInicio,
+                        fechaFin,
+                        CategoriaProducto.IPHONE
+                );
+
+        return new DashboardIphoneDTO(
+                cantidadVentas,
+                cantidadVendida,
+                ingresosTotales,
+                gananciaTotal,
+                productoRepository.sumarCapitalInvertidoEnStockPorCategoria(CategoriaProducto.IPHONE)
+        );
+    }
+
+    private List<DashboardVendedorDTO> obtenerResumenIphonesPorVendedor(
+            LocalDate fechaInicio,
+            LocalDate fechaFin
+    ) {
+        List<DashboardVendedorDTO> resultados = new ArrayList<>();
+
+        for (Vendedor vendedor : vendedorRepository.findAll()) {
+            resultados.add(new DashboardVendedorDTO(
+                    vendedor.getId(),
+                    vendedor.getNombre(),
+                    ventaRepository.contarVentasEntreFechasPorCategoriaYVendedor(
+                            fechaInicio, fechaFin, CategoriaProducto.IPHONE, vendedor.getId()),
+                    ventaRepository.contarProductosEntreFechasPorCategoriaYVendedor(
+                            fechaInicio, fechaFin, CategoriaProducto.IPHONE, vendedor.getId()),
+                    pagoVentaRepository.sumarIngresosRealesEntreFechasPorCategoriaYVendedor(
+                            fechaInicio, fechaFin, CategoriaProducto.IPHONE, vendedor.getId()),
+                    ventaRepository.sumarGananciasEntreFechasPorCategoriaYVendedor(
+                            fechaInicio, fechaFin, CategoriaProducto.IPHONE, vendedor.getId()),
+                    productoRepository.sumarCapitalInvertidoEnStockPorCategoriaYVendedor(
+                            CategoriaProducto.IPHONE, vendedor.getId())
+            ));
+        }
+
+        return resultados;
     }
 
     @Override
@@ -130,7 +216,7 @@ public class DashboardServiceImpl implements DashboardService {
                     fechaInicio.lengthOfMonth()
             );
 
-            BigDecimal totalVentas = ventaRepository.sumarIngresosEntreFechas(
+            BigDecimal totalVentas = pagoVentaRepository.sumarIngresosRealesEntreFechas(
                     fechaInicio,
                     fechaFin
             );
@@ -148,6 +234,27 @@ public class DashboardServiceImpl implements DashboardService {
             );
 
             resumenMensual.add(dto);
+        }
+
+        return resumenMensual;
+    }
+
+    @Override
+    public List<VentaMensualDTO> obtenerVentasIphonePorMes(Integer anio) {
+        List<VentaMensualDTO> resumenMensual = new ArrayList<>();
+
+        for (int mes = 1; mes <= 12; mes++) {
+            LocalDate fechaInicio = LocalDate.of(anio, mes, 1);
+            LocalDate fechaFin = fechaInicio.withDayOfMonth(fechaInicio.lengthOfMonth());
+
+            resumenMensual.add(new VentaMensualDTO(
+                    mes,
+                    obtenerNombreMes(mes),
+                    pagoVentaRepository.sumarIngresosRealesEntreFechasPorCategoria(
+                            fechaInicio, fechaFin, CategoriaProducto.IPHONE),
+                    ventaRepository.sumarGananciasEntreFechasPorCategoria(
+                            fechaInicio, fechaFin, CategoriaProducto.IPHONE)
+            ));
         }
 
         return resumenMensual;
@@ -199,6 +306,54 @@ public class DashboardServiceImpl implements DashboardService {
             fechaFin = fechaInicio.withDayOfMonth(fechaInicio.lengthOfMonth());
         }
 
-        return ventaRepository.obtenerTopProductosVendidos(fechaInicio, fechaFin);
+        return rankingConPedidos(fechaInicio, fechaFin, null);
+    }
+
+    @Override
+    public List<ProductoVendidoDTO> obtenerTopIphonesVendidos(
+            TipoPeriodo tipoPeriodo, Integer mes, Integer anio
+    ) {
+        LocalDate fechaActual = LocalDate.now();
+        LocalDate fechaInicio;
+        LocalDate fechaFin;
+
+        if (tipoPeriodo == TipoPeriodo.DIA) {
+            fechaInicio = fechaActual;
+            fechaFin = fechaActual;
+        } else if (tipoPeriodo == TipoPeriodo.SEMANA) {
+            fechaInicio = fechaActual.with(DayOfWeek.MONDAY);
+            fechaFin = fechaActual.with(DayOfWeek.SUNDAY);
+        } else {
+            int mesUsado = mes != null ? mes : fechaActual.getMonthValue();
+            int anioUsado = anio != null ? anio : fechaActual.getYear();
+            fechaInicio = LocalDate.of(anioUsado, mesUsado, 1);
+            fechaFin = fechaInicio.withDayOfMonth(fechaInicio.lengthOfMonth());
+        }
+
+        return rankingConPedidos(
+                fechaInicio, fechaFin, CategoriaProducto.IPHONE
+        );
+    }
+
+    private List<ProductoVendidoDTO> rankingConPedidos(LocalDate inicio, LocalDate fin, CategoriaProducto categoria) {
+        List<ProductoVendidoDTO> filas = new ArrayList<>(ventaRepository.contarProductosParaRanking(inicio, fin, categoria));
+        filas.addAll(ventaRepository.contarPedidosParaRanking(inicio, fin, categoria));
+        java.util.Map<List<String>, ProductoVendidoDTO> agrupados = new java.util.LinkedHashMap<>();
+        for (ProductoVendidoDTO fila : filas) {
+            List<String> clave = java.util.Arrays.asList(
+                    fila.getNombreProducto(), fila.getModelo(),
+                    fila.getVarianteProducto() == null ? null : fila.getVarianteProducto().name(),
+                    fila.getCapacidad(), fila.getTipoAccesorio() == null ? null : fila.getTipoAccesorio().name()
+            ).stream().map(valor -> valor == null ? "" : valor.trim().toLowerCase(java.util.Locale.ROOT)).toList();
+            ProductoVendidoDTO existente = agrupados.get(clave);
+            if (existente == null) agrupados.put(clave, fila);
+            else existente.setCantidadVendida(existente.getCantidadVendida() + fila.getCantidadVendida());
+        }
+        return agrupados.values().stream()
+                .sorted(java.util.Comparator.comparing(ProductoVendidoDTO::getCantidadVendida).reversed()
+                        .thenComparing(fila -> String.join(" ", String.valueOf(fila.getNombreProducto()),
+                                String.valueOf(fila.getModelo()), String.valueOf(fila.getVarianteProducto()),
+                                String.valueOf(fila.getCapacidad()))))
+                .limit(10).toList();
     }
 }

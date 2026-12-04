@@ -34,6 +34,8 @@ public class Venta {
 
     private BigDecimal gananciaTotalPesos;
 
+    private Boolean ventaAPedido;
+
     private String observacion;
 
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -44,4 +46,12 @@ public class Venta {
 
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PagoVenta> pagos = new ArrayList<>();
+
+    public BigDecimal getRentabilidadPorcentaje() {
+        if (Boolean.TRUE.equals(ventaAPedido) || totalVentaPesos == null || gananciaTotalPesos == null) return null;
+        BigDecimal costo = totalVentaPesos.subtract(gananciaTotalPesos);
+        if (costo.signum() <= 0) return null;
+        return gananciaTotalPesos.multiply(BigDecimal.valueOf(100))
+                .divide(costo, 2, java.math.RoundingMode.HALF_UP);
+    }
 }

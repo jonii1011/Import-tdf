@@ -6,6 +6,9 @@ import Gestor.import_tdf.dto.ReporteVendedorDTO;
 import Gestor.import_tdf.entity.Vendedor;
 import Gestor.import_tdf.enums.TipoPeriodo;
 import Gestor.import_tdf.repository.GastoNegocioRepository;
+import Gestor.import_tdf.repository.DetalleVentaRepository;
+import Gestor.import_tdf.repository.PagoVentaRepository;
+import Gestor.import_tdf.repository.ProductoRepository;
 import Gestor.import_tdf.repository.VendedorRepository;
 import Gestor.import_tdf.repository.VentaRepository;
 import Gestor.import_tdf.service.ReporteService;
@@ -30,6 +33,15 @@ public class ReporteServiceImpl implements ReporteService {
     @Autowired
     private VendedorRepository vendedorRepository;
 
+    @Autowired
+    private DetalleVentaRepository detalleVentaRepository;
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Autowired
+    private PagoVentaRepository pagoVentaRepository;
+
     @Override
     public ReporteResumenDTO obtenerResumen(TipoPeriodo tipoPeriodo) {
 
@@ -49,7 +61,7 @@ public class ReporteServiceImpl implements ReporteService {
             fechaFin = fechaActual.withDayOfMonth(fechaActual.lengthOfMonth());
         }
 
-        BigDecimal ingresosTotales = ventaRepository.sumarIngresosEntreFechas(fechaInicio, fechaFin);
+        BigDecimal ingresosTotales = pagoVentaRepository.sumarIngresosRealesEntreFechas(fechaInicio, fechaFin);
         BigDecimal gananciaBruta = ventaRepository.sumarGananciasEntreFechas(fechaInicio, fechaFin);
         BigDecimal gastosTotales = gastoNegocioRepository.sumarGastosEntreFechas(fechaInicio, fechaFin);
 
@@ -78,7 +90,7 @@ public class ReporteServiceImpl implements ReporteService {
                 ventaRepository.contarVentasEntreFechas(fechaInicio, fechaFin);
 
         BigDecimal ingresosTotales =
-                ventaRepository.sumarIngresosEntreFechas(fechaInicio, fechaFin);
+                pagoVentaRepository.sumarIngresosRealesEntreFechas(fechaInicio, fechaFin);
 
         BigDecimal gananciaBruta =
                 ventaRepository.sumarGananciasEntreFechas(fechaInicio, fechaFin);
@@ -108,7 +120,8 @@ public class ReporteServiceImpl implements ReporteService {
                 ingresosTotales,
                 gananciaBruta,
                 gastosTotales,
-                gananciaNeta
+                gananciaNeta,
+                productoRepository.sumarCapitalInvertidoEnStock()
         );
     }
 
@@ -144,7 +157,7 @@ public class ReporteServiceImpl implements ReporteService {
                     );
 
             BigDecimal ingresosTotales =
-                    ventaRepository.sumarIngresosEntreFechasPorVendedor(
+                    pagoVentaRepository.sumarIngresosRealesEntreFechasPorVendedor(
                             fechaInicio,
                             fechaFin,
                             vendedor.getId()
@@ -187,7 +200,15 @@ public class ReporteServiceImpl implements ReporteService {
                     ingresosTotales,
                     gananciaBruta,
                     gastosAsignados,
-                    gananciaNeta
+                    gananciaNeta,
+                    productoRepository.sumarCapitalInvertidoEnStockPorVendedor(
+                            vendedor.getId()
+                    ),
+                    detalleVentaRepository.obtenerProductosPorVendedor(
+                            fechaInicio,
+                            fechaFin,
+                            vendedor.getId()
+                    )
             );
 
             reportes.add(dto);

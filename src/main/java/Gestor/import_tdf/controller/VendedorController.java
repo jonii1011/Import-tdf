@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
 
 @RestController
 @RequestMapping("/vendedores")
@@ -18,6 +19,14 @@ public class VendedorController {
     @GetMapping
     public List<Vendedor> listarVendedores() {
         return vendedorService.listarVendedores();
+    }
+
+    @GetMapping("/paginados")
+    public Page<Vendedor> listarVendedoresPaginados(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return vendedorService.listarVendedoresPaginados(page, size);
     }
 
     // BUSCAR POR ID

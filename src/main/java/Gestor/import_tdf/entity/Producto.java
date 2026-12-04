@@ -63,4 +63,9 @@ public class Producto {
     @ManyToOne
     @JoinColumn(name = "venta_origen_canje_id")
     private Venta ventaOrigenCanje;
+
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "compra_origen_id")
+    private CompraProveedor compraOrigen;
 }
